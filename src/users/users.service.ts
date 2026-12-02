@@ -11,11 +11,16 @@ export class UsersService {
   ) {}
 
   async findAll(): Promise<User[]> {
-    return this.usersRepository.find();
+    return this.usersRepository.find({
+      select: { id: true, name: true, email: true },
+    });
   }
 
   async findOne(id: number): Promise<User | undefined> {
-    return this.usersRepository.findOne({ where: { id } });
+    return this.usersRepository.findOne({
+      where: { id },
+      select: { id: true, name: true, email: true },
+    });
   }
 
   async create(user: User): Promise<User> {

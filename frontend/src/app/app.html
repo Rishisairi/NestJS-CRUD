@@ -1,0 +1,161 @@
+<div class="workspace">
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="NestJS CRUD home">
+      <span class="brand-mark">N</span>
+      <span>Nest<span class="brand-light">Board</span></span>
+    </a>
+
+    <div class="nav-caption">WORKSPACE</div>
+    <nav aria-label="Data resources">
+      @for (resource of resources; track resource.key) {
+        <button
+          class="nav-item"
+          [class.active]="activeResource.key === resource.key"
+          (click)="selectResource(resource)"
+        >
+          <span class="nav-icon">{{ resource.label.charAt(0) }}</span>
+          <span>{{ resource.label }}</span>
+          @if (activeResource.key === resource.key) {
+            <span class="nav-indicator"></span>
+          }
+        </button>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="status-dot"></span>
+      <span>API workspace</span>
+      <span class="api-port">:3001</span>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">DATA MANAGEMENT</div>
+        <h1>{{ activeResource.label }}</h1>
+      </div>
+      <button class="button button-primary top-action" (click)="resetForm()">
+        <span aria-hidden="true">＋</span> New {{ activeResource.label.slice(0, -1) }}
+      </button>
+    </header>
+
+    <section class="intro-row">
+      <div>
+        <p>{{ activeResource.description }} through your NestJS API.</p>
+        <div class="endpoint"><span class="method">REST</span> localhost:3001/{{ activeResource.key }}</div>
+      </div>
+      <div class="count-card">
+        <span class="count-label">TOTAL RECORDS</span>
+        <strong>{{ records.length }}</strong>
+      </div>
+    </section>
+
+    @if (errorMessage) {
+      <div class="notice notice-error" role="alert">
+        <span class="notice-icon">!</span>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+    @if (successMessage) {
+      <div class="notice notice-success" role="status">
+        <span class="notice-icon">✓</span>
+        <span>{{ successMessage }}</span>
+      </div>
+    }
+
+    <section class="panel form-panel">
+      <div class="panel-heading">
+        <div>
+          <div class="section-kicker">{{ editingId === null ? 'CREATE RECORD' : 'EDIT RECORD' }}</div>
+          <h2>{{ editingId === null ? 'Add a ' + activeResource.label.slice(0, -1).toLowerCase() : 'Update record #' + editingId }}</h2>
+        </div>
+        @if (editingId !== null) {
+          <button class="button button-quiet" type="button" (click)="resetForm()">Cancel edit</button>
+        }
+      </div>
+      <form class="record-form" (ngSubmit)="saveRecord()">
+        @for (field of activeResource.fields; track field.key) {
+          <label class="field">
+            <span>{{ field.label }} @if (field.required) { <span class="required">*</span> }</span>
+            <input
+              [type]="field.type"
+              [name]="field.key"
+              [placeholder]="field.key === 'password' && editingId !== null ? 'Leave blank to keep current password' : 'Enter ' + field.label.toLowerCase()"
+              [(ngModel)]="draft[field.key]"
+              [required]="field.required && !(field.key === 'password' && editingId !== null)"
+              [min]="field.type === 'number' ? 1 : null"
+              [autocomplete]="field.type === 'password' ? 'new-password' : 'off'"
+            />
+          </label>
+        }
+        <div class="form-actions">
+          <button class="button button-primary" type="submit" [disabled]="saving">
+            {{ saving ? 'Saving…' : editingId === null ? 'Create record' : 'Save changes' }}
+          </button>
+          @if (editingId === null) {
+            <button class="button button-quiet" type="button" (click)="resetForm()">Clear</button>
+          }
+        </div>
+      </form>
+    </section>
+
+    <section class="panel records-panel">
+      <div class="panel-heading records-heading">
+        <div>
+          <div class="section-kicker">YOUR DATA</div>
+          <h2>{{ activeResource.label }} list</h2>
+        </div>
+        <button class="button button-quiet refresh-button" (click)="loadRecords()" [disabled]="loading">
+          <span aria-hidden="true">↻</span> Refresh
+        </button>
+      </div>
+
+      @if (loading) {
+        <div class="empty-state"><span class="loader"></span><span>Loading records…</span></div>
+      } @else if (records.length === 0) {
+        <div class="empty-state">
+          <span class="empty-icon">◇</span>
+          <strong>No records yet</strong>
+          <span>Create the first {{ activeResource.label.slice(0, -1).toLowerCase() }} using the form above.</span>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="id-column">ID</th>
+                @for (column of activeResource.columns; track column.key) {
+                  <th>{{ column.label }}</th>
+                }
+                <th class="actions-column">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (record of records; track record.id) {
+                <tr>
+                  <td class="record-id">#{{ record.id }}</td>
+                  @for (column of activeResource.columns; track column.key) {
+                    <td>{{ displayValue(record, column.key) }}</td>
+                  }
+                  <td>
+                    <div class="row-actions">
+                      <button class="icon-button edit-button" type="button" (click)="editRecord(record)" aria-label="Edit record">
+                        Edit
+                      </button>
+                      <button class="icon-button delete-button" type="button" (click)="deleteRecord(record)" aria-label="Delete record">
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <footer>Built with <span>Angular</span> · Connected to your NestJS CRUD API</footer>
+  </main>
+</div>

@@ -7,41 +7,43 @@ This is a NestJS-based application that provides CRUD operations, authentication
 
 ### Prerequisites
 
-- Node.js
-- MySQL
+- Node.js 22 LTS (`nvm use` if using nvm)
+- Docker Desktop (for the local MySQL database)
+
+The existing JWT dependency is incompatible with Node.js 26. Use Node 22 (`nvm use` with nvm), or start the API with `npx --yes node@22 node_modules/@nestjs/cli/bin/nest.js start --watch` without switching your global runtime.
 
 ### Installation
 
-1. **Clone the repository:**
+1. **Install dependencies:**
 
     ```bash
-    git clone https://github.com/ekramasif/NestJS_CRUD.git
+    npm ci
+    cd frontend && npm ci && cd ..
     ```
 
-2. **Navigate to the project directory:**
+2. **Configure local environment and start MySQL:**
 
     ```bash
-    cd NestJS_CRUD
+    cp .env.example .env
+    docker compose up -d
     ```
 
-3. **Install dependencies:**
+   The Compose service starts a local MySQL 8 database and persists its data in a Docker volume. The sample `.env` credentials are for local development only.
 
-    ```bash
-    npm install
-    ```
-
-4. **Set up the database:**
-   
-   - Create a new database in MySQL.
-   - Update the `databaseConfig` in `src/config/database.config.ts` with your MySQL credentials and database name.
-
-5. **Start the application:**
+3. **Start the NestJS API** in one terminal:
 
     ```bash
     npm run start:dev
     ```
 
-    The application should now be running at [http://localhost:3000](http://localhost:3000).
+4. **Start the Angular dashboard** in another terminal:
+
+    ```bash
+    cd frontend
+    npm start
+    ```
+
+   The API is available at [http://localhost:3001](http://localhost:3001); the Angular dashboard is at [http://localhost:4200](http://localhost:4200). The local `.env` sets the API to port 3001 to avoid conflicts with apps already using port 3000. The dashboard provides CRUD screens for users, bookings, passengers, and tickets.
 
 ### API Endpoints
 

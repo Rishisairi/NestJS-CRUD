@@ -1,7 +1,7 @@
-import { Controller, Get, Post, Body, Put, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Put, Param, Delete, NotFoundException } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { User } from './entities/user.entity';
-import { HttpException, HttpStatus } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 
 @Controller('users')
 export class UsersController {
@@ -20,13 +20,25 @@ export class UsersController {
   }
 
   @Post()
-  create(@Body() user: User) {
-    return this.usersService.create(user);
+  async create(@Body() user: User) {
+    const created = await this.usersService.create({
+      ...user,
+      password: await bcrypt.hash(user.password, 12),
+    });
+    return { id: created.id, name: created.name, email: created.email };
   }
 
   @Put(':id')
-  update(@Param('id') id: number, @Body() user: User) {
-    return this.usersService.update(id, user);
+  async update(@Param('id') id: number, @Body() user: User) {
+    const update = { ...user };
+    if (update.password !== undefined) {
+      update.password = await bcrypt.hash(update.password, 12);
+    }
+    const updated = await this.usersService.update(id, update);
+    if (!updated) {
+      throw new NotFoundException(`User ${id} not found`);
+    }
+    return { id: updated.id, name: updated.name, email: updated.email };
   }
 
   @Delete(':id')
